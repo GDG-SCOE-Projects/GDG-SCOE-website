@@ -1,0 +1,31 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env — only .env.example is committed
+.env*
+!.env.example
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+/coverage
+/test-results
+/playwright-report
+.vercel
+
+# local references — not part of the site
+/refs/
+/react-three-fiber-master/
+
+# raw team photos — only the cropped versions in public/team are part of the site
+/GDG_team_profile_pics_renamed/
+/the tile additions/
+/profile pics.zip
+*.zip

@@ -22,7 +22,7 @@
     "quiz:load": "tsx --conditions=react-server --env-file=.env.local scripts/load-quiz.ts",
     "host:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-host.ts",
     "room:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-room.ts",
-    "db:local": "tsx --conditions=react-server --env-file=.env.local scripts/deploy-db.ts",
+    "db:local": "tsx --conditions=react-server --env-file-if-exists=.env.local --env-file-if-exists=.env.development.local scripts/deploy-db.ts",
     "db:deploy": "tsx --conditions=react-server scripts/deploy-db.ts"
   },
   "dependencies": {

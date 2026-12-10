@@ -5,8 +5,8 @@ import type { DomainId } from "./domains";
  * organizers, then each domain with its lead first. Names as confirmed by the Tech Lead;
  * roles from the Core Team Playbook (pp. 6–11).
  *
- * Photos: a square image at public/team/<slug>.jpg (slug = name in lowercase, words joined
- * by hyphens), then add the slug to PHOTOS. Members without one show initials in their colour.
+ * Photos: a square image at public/team/<slug>.jpg or .png (slug = name in lowercase, words
+ * joined by hyphens). Members without one show initials in their colour.
  */
 export type Member = {
   slug: string;
@@ -21,17 +21,44 @@ export type Member = {
 export type GroupId = "organizers" | DomainId;
 export type TeamGroup = { id: GroupId; members: Member[] };
 
-const PHOTOS = new Set([
-  "swarali-joshi", "vedant-suryawanshi", "himanshu-pandiya",
-  "aryan-balikondwar", "aayush-borse", "athrav-ayachit", "onkar-ghorpade", "kalyani-jadhao", "mansi-jadhav",
-  "anushka-aher", "anushka-hase", "tanishka-takawale", "bhoomika-ethiraju", "vedika-jagtap", "nayan-jadhav", "vaishnavi-khairnar",
-  "samarth-paraskar", "vivek-kachave", "chinmayee-patra", "deepali-pankaj", "rohit-bhat", "sankalp-umate", "tanishka-akolkar",
-  "vedant-bhavsar", "bhavesh-bhat", "shruti-bhintade", "smyan-kaushal", "ankit-pathak", "utkarsh-wable",
-]);
+/** Slugs that have a photo. Value is the file extension in public/team. */
+const PHOTOS: Record<string, "jpg" | "png"> = {
+  "swarali-joshi": "jpg",
+  "vedant-suryawanshi": "jpg",
+  "himanshu-pandiya": "jpg",
+  "aryan-balikondwar": "jpg",
+  "aayush-borse": "jpg",
+  "athrav-ayachit": "jpg",
+  "onkar-ghorpade": "jpg",
+  "kalyani-jadhao": "jpg",
+  "mansi-jadhav": "jpg",
+  "anushka-aher": "jpg",
+  "anushka-hase": "png",
+  "tanishka-takawale": "jpg",
+  "bhoomika-ethiraju": "png",
+  "vedika-jagtap": "jpg",
+  "nayan-jadhav": "jpg",
+  "vaishnavi-khairnar": "jpg",
+  "samarth-paraskar": "jpg",
+  "vivek-kachave": "jpg",
+  "chinmayee-patra": "jpg",
+  "deepali-pankaj": "jpg",
+  "rohit-bhat": "jpg",
+  "sankalp-umate": "jpg",
+  "tanishka-akolkar": "jpg",
+  "vedant-bhavsar": "jpg",
+  "bhavesh-bhat": "jpg",
+  "mishika-gupta": "png",
+  "shruti-bhintade": "jpg",
+  "smyan-kaushal": "jpg",
+  "ankit-pathak": "jpg",
+  "utkarsh-wable": "jpg",
+};
 
 const m = (name: string, role: string, domain: DomainId | null, isLead = false): Member => {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  return { slug, name, role, domain, isLead, photo: PHOTOS.has(slug) ? `/team/${slug}.jpg` : undefined };
+  const ext = PHOTOS[slug];
+  return { slug, name, role, domain, isLead, photo: ext ? `/team/${slug}.${ext}` : undefined };
 };
 
 export const teamGroups: TeamGroup[] = [

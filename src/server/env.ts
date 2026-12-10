@@ -16,8 +16,6 @@ const EnvSchema = z.object({
   AUTH_GOOGLE_ID: optionalString,
   AUTH_GOOGLE_SECRET: optionalString,
   AUTH_REDIRECT_PROXY_URL: z.union([z.url(), z.literal("")]).optional(),
-  /** Shared code coordinators enter to create a host account. Unset = sign-up disabled. */
-  HOST_SIGNUP_CODE: z.union([z.string().min(6), z.literal("")]).optional(),
 });
 
 export const env = EnvSchema.parse(process.env);

@@ -1,17 +1,16 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { emptyEvent } from "@/components/host/blankEvent";
 import { EventEditor } from "@/components/host/EventEditor";
 import { getEvent } from "@/server/rooms/events";
-import { getHostId } from "@/server/rooms/session";
+import { getStaff } from "@/server/rooms/session";
 
-export const metadata: Metadata = { title: "Edit event — GDG On Campus SCOE" };
 export const dynamic = "force-dynamic";
 
-export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
-  const hostId = await getHostId();
-  if (!hostId) redirect("/host");
+/** Quiz editor. Admin only: outreach accounts are sent back to the dashboard. */
+export default async function QuizEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  const staff = await getStaff();
+  if (staff?.role !== "admin") redirect("/admin");
   const { id } = await params;
 
   if (id === "new") {
@@ -22,7 +21,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     );
   }
   if (!z.uuid().safeParse(id).success) notFound();
-  const event = await getEvent(id, hostId);
+  const event = await getEvent(id);
   if (!event) notFound();
   return (
     <main className="px-gutter pt-[calc(var(--header-h)+2rem)]">

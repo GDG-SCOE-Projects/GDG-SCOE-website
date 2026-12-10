@@ -36,7 +36,7 @@ export function Hero({ quiz }: { quiz: WeeklyQuizSummary | null }) {
       <div className="px-gutter relative pb-[max(2.5rem,6vh)] pt-28">
         {quiz && quiz.status === "live" && (
           <Link
-            href="/quiz/weekly"
+            href="/quiz"
             className="mb-8 inline-flex items-center gap-3 rounded-full border border-rule bg-black/60 py-2 pl-2 pr-4 text-sm backdrop-blur transition-colors hover:border-graphite"
           >
             <span className="relative flex size-2.5">

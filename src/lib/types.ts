@@ -177,13 +177,16 @@ export type LiveQuizOption = { slug: string; title: string; questionCount: numbe
 /** A room in the host's dashboard. */
 export type HostRoomSummary = {
   code: string;
+  label: string | null;
   quizTitle: string;
   status: "lobby" | "running" | "ended";
   playerCount: number;
+  createdBy: string;
+  winner: { name: string; score: number } | null;
   createdAt: string;
 };
 
-export type CreateRoomResult = { ok: true; code: string } | { ok: false; error: "UNAUTHORIZED" | "QUIZ_NOT_FOUND" | "NO_QUESTIONS" };
+export type CreateRoomResult = { ok: true; code: string } | { ok: false; error: "UNAUTHORIZED" | "QUIZ_NOT_FOUND" | "NO_QUESTIONS" | "INVALID"; message?: string };
 
 export type HostCommandResult =
   | { ok: true; view: HostRoomView }
@@ -208,4 +211,10 @@ export type EventDetail = {
 
 export type SaveEventResult = { ok: true; id: string } | { ok: false; error: "UNAUTHORIZED" | "NOT_FOUND" | "LOCKED" | "INVALID"; message?: string };
 
-export type HostAuthResult = { ok: true } | { ok: false; error: "INVALID" | "SIGNUP_DISABLED" | "BAD_CODE" | "USERNAME_TAKEN"; message?: string };
+export type HostAuthResult = { ok: true } | { ok: false; error: "INVALID" | "LOCKED_OUT"; message?: string };
+
+// ─── Staff ───────────────────────────────────────────────────────────────────
+
+export type StaffRole = "admin" | "outreach";
+export type StaffAccount = { id: string; username: string; displayName: string; active: boolean; roomCount: number };
+export type AccountResult = { ok: true } | { ok: false; error: "UNAUTHORIZED" | "INVALID" | "USERNAME_TAKEN" | "NOT_FOUND"; message?: string };

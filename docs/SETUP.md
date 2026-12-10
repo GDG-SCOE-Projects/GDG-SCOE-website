@@ -48,9 +48,21 @@ npm run dev                  # http://localhost:3000
 2. Project → Storage → connect a **Neon** database. Vercel then sets `DATABASE_URL` itself.
 3. Project → Settings → Environment Variables:
    - `AUTH_SECRET`: any random string of 32+ characters
-   - `HOST_SIGNUP_CODE`: the code coordinators type to create a host account
+   - `ADMIN_USERNAME`: the admin sign-in name (default `admin`)
+   - `ADMIN_PASSWORD`: the admin password, 12+ characters. Only Vercel holds it.
 4. Deploy (or redeploy after changing variables).
 
-Every build runs `npm run db:deploy` first (the `vercel-build` script): it applies migrations
-and loads every `quizzes/*.json`. To add a quiz, commit a file there and push; it appears on
-every host's dashboard. Coordinators can also write quizzes in the app at `/host`.
+Every build runs `npm run db:deploy` first (the `vercel-build` script). It applies migrations,
+creates or updates the admin account from the two variables above, and adds any
+`quizzes/*.json` that isn't in the database yet. After that, quizzes are edited in the app.
+
+## Staff area: /admin
+
+- `/admin` shows only a sign-in form until you sign in. Every page and action checks the
+  session and role on the server. 8 wrong passwords from one address lock sign-in for 15 minutes.
+- **Admin**: writes and edits quizzes, sees every room and its winner, creates outreach accounts,
+  resets their passwords, removes or restores access (removal ends their session at once).
+- **Outreach**: picks a quiz, types the class name, gets a room code and console. Sees and runs
+  only their own rooms; can't edit quizzes.
+- Students only ever use `/quiz`: room code + name. Each room has its own leaderboard.
+- To change the admin password: update `ADMIN_PASSWORD` in Vercel and redeploy.

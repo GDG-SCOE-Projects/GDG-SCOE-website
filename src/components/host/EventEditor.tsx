@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { createRoomAction, saveEventAction } from "@/app/host/actions";
+import { saveEventAction } from "@/app/admin/actions";
 import { optionStyle } from "@/components/live/options";
 import { ROOM_RULES } from "@/lib/rules";
 import type { EventInput, EventQuestion } from "@/lib/schemas";
@@ -36,20 +36,16 @@ export function EventEditor({ id, initial, locked }: { id?: string; initial: Eve
     });
 
   const save = useCallback(
-    (thenGoLive = false) =>
+    () =>
       start(async () => {
         const result = await saveEventAction(ev, id);
         if (!result.ok) {
-          setStatus({ kind: "error", text: result.message ?? (result.error === "LOCKED" ? "This event has already been run — duplicate it to edit." : "Couldn’t save.") });
+          setStatus({ kind: "error", text: result.message ?? (result.error === "LOCKED" ? "This quiz has already been played — duplicate it to edit." : "Couldn’t save.") });
           return;
         }
         setDirty(false);
-        if (thenGoLive) {
-          const room = await createRoomAction(result.id);
-          if (room.ok) return router.push(`/host/room/${room.code}`);
-          setStatus({ kind: "error", text: "Saved, but couldn’t open a room." });
-        } else setStatus({ kind: "ok", text: "Saved." });
-        if (!id) router.replace(`/host/events/${result.id}`);
+        setStatus({ kind: "ok", text: "Saved." });
+        if (!id) router.replace(`/admin/quizzes/${result.id}`);
       }),
     [ev, id, router],
   );
@@ -78,12 +74,12 @@ export function EventEditor({ id, initial, locked }: { id?: string; initial: Eve
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/host" className="text-sm text-graphite hover:text-white">
-        All events
+      <Link href="/admin" className="text-sm text-graphite hover:text-white">
+        Dashboard
       </Link>
       {locked && (
         <p className="mt-6 rounded-2xl border border-yellow/40 bg-yellow/10 p-4 text-sm">
-          This event has already been run, so its questions are locked to keep the results fair. Duplicate it from the
+          This quiz has already been played, so its questions are locked to keep the results fair. Duplicate it from the
           dashboard to make an edited copy.
         </p>
       )}
@@ -92,8 +88,8 @@ export function EventEditor({ id, initial, locked }: { id?: string; initial: Eve
         <input
           value={ev.title}
           onChange={(e) => update((x) => ({ ...x, title: e.target.value }))}
-          placeholder="Event title, e.g. Prompt Engineering Battle"
-          aria-label="Event title"
+          placeholder="Quiz title, e.g. AI Basics"
+          aria-label="Quiz title"
           className="w-full bg-transparent text-(length:--text-display-s) leading-tight font-semibold tracking-tight outline-none placeholder:text-ash"
         />
         <input
@@ -233,11 +229,8 @@ export function EventEditor({ id, initial, locked }: { id?: string; initial: Eve
             {status?.text ?? (dirty ? "Unsaved changes — Ctrl+S to save" : `${ev.questions.length} ${ev.questions.length === 1 ? "question" : "questions"}`)}
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => save()} disabled={pending} className="rounded-full border border-rule px-5 py-3 font-medium transition-colors hover:border-graphite disabled:opacity-50">
+            <button type="button" onClick={() => save()} disabled={pending} className="rounded-full bg-white px-6 py-3 font-medium text-black disabled:opacity-50">
               {pending ? "Saving…" : "Save"}
-            </button>
-            <button type="button" onClick={() => save(true)} disabled={pending} className="rounded-full bg-white px-5 py-3 font-medium text-black disabled:opacity-50">
-              Save and go live
             </button>
           </div>
         </div>

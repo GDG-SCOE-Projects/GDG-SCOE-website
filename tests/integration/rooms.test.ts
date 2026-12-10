@@ -5,7 +5,7 @@ import { hosts } from "@/server/db/schema";
 import { submitRoomAnswer } from "@/server/rooms/answer";
 import { createRoom } from "@/server/rooms/create";
 import { hashPassword } from "@/server/rooms/crypto";
-import { authenticateHost, getHostRoomView, listHostRooms, listLiveQuizzes, runHostCommand } from "@/server/rooms/host";
+import { getHostRoomView, listHostRooms, listLiveQuizzes, runHostCommand, type Actor } from "@/server/rooms/host";
 import { joinRoom } from "@/server/rooms/join";
 import { getRoomPlayerView, getRoomPublicState } from "@/server/rooms/queries";
 import { loadQuizFile } from "@/server/quiz/load";
@@ -17,7 +17,7 @@ vi.mock("@/server/db/client", async () => (await import("../support/test-db")).c
 const T0 = new Date("2026-12-20T10:00:00Z");
 const at = (ms: number) => new Date(T0.getTime() + ms);
 const { leadInMs: lead, autoRevealMs: revealMs } = ROOM_RULES;
-let hostId: string;
+let host: Actor;
 let code: string;
 
 const join = async (name: string, now = T0) => {
@@ -25,32 +25,29 @@ const join = async (name: string, now = T0) => {
   if (!r.ok) throw new Error(r.error);
   return { playerId: r.playerId, rejoinKey: r.rejoinKey };
 };
-const command = (cmd: Parameters<typeof runHostCommand>[0]["command"], now: Date) => runHostCommand({ code, command: cmd }, hostId, now);
+const command = (cmd: Parameters<typeof runHostCommand>[0]["command"], now: Date) => runHostCommand({ code, command: cmd }, host, now);
 const state = async (now: Date) => (await getRoomPublicState(code, now))!;
 
 beforeEach(async () => {
   await resetDb(db as never);
   await loadQuizFile(liveQuiz());
-  const [host] = await db.insert(hosts).values({ username: "aryan", displayName: "Aryan", passwordHash: hashPassword("password-123") }).returning();
-  hostId = host!.id;
-  code = (await createRoom({ quizSlug: "ai-or-real-live", hostId })).code;
+  const [row] = await db.insert(hosts).values({ username: "aryan", displayName: "Aryan", passwordHash: hashPassword("password-123") }).returning();
+  host = { id: row!.id, role: "outreach" };
+  code = (await createRoom({ quizSlug: "ai-or-real-live", hostId: host.id, label: "SE Comp A" })).code;
 });
 afterAll(async () => closeDb());
 
 describe("hosts", () => {
-  it("log in, see their quizzes and rooms, and can only control their own room with a current version", async () => {
-    expect([await authenticateHost("aryan", "password-123"), await authenticateHost("aryan", "wrong"), await authenticateHost("nobody", "x")]).toEqual([
-      hostId,
-      null,
-      null,
-    ]);
+  it("see their rooms and can only control their own room with a current version", async () => {
     expect(await listLiveQuizzes()).toEqual([{ slug: "ai-or-real-live", title: "AI or Real?", questionCount: 3 }]);
-    expect((await listHostRooms(hostId)).map((r) => [r.code, r.status])).toEqual([[code, "lobby"]]);
+    expect((await listHostRooms(host)).map((r) => [r.code, r.label, r.status])).toEqual([[code, "SE Comp A", "lobby"]]);
 
     const [other] = await db.insert(hosts).values({ username: "other", displayName: "O", passwordHash: hashPassword("x".repeat(12)) }).returning();
-    expect(await runHostCommand({ code, command: "start" }, other!.id, T0)).toEqual({ ok: false, error: "UNAUTHORIZED" });
-    expect(await getHostRoomView(code, other!.id, T0)).toBeNull();
-    expect(await runHostCommand({ code, command: "start", expectedVersion: 7 }, hostId, T0)).toEqual({ ok: false, error: "CONFLICT" });
+    const outsider: Actor = { id: other!.id, role: "outreach" };
+    expect(await runHostCommand({ code, command: "start" }, outsider, T0)).toEqual({ ok: false, error: "UNAUTHORIZED" });
+    expect(await getHostRoomView(code, outsider, T0)).toBeNull();
+    expect(await listHostRooms(outsider)).toEqual([]);
+    expect(await runHostCommand({ code, command: "start", expectedVersion: 7 }, host, T0)).toEqual({ ok: false, error: "CONFLICT" });
   });
 });
 

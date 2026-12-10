@@ -27,6 +27,8 @@ import {
 
 export const quizKind = pgEnum("quiz_kind", ["weekly", "live"]);
 export const roomStatus = pgEnum("room_status", ["lobby", "running", "ended"]);
+/** admin: everything (quizzes, all rooms, accounts). outreach: open and run rooms only. */
+export const staffRole = pgEnum("staff_role", ["admin", "outreach"]);
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 const createdAt = () => ts("created_at").notNull().defaultNow();
@@ -197,6 +199,9 @@ export const hosts = pgTable(
     username: text("username").notNull().unique(),
     displayName: text("display_name").notNull(),
     passwordHash: text("password_hash").notNull(),
+    role: staffRole("role").notNull().default("outreach"),
+    /** Set when the admin removes an account's access; sessions stop working immediately. */
+    disabledAt: ts("disabled_at"),
     createdAt: createdAt(),
   },
   (t) => [check("hosts_username_format", sql`${t.username} ~ '^[a-z0-9_.-]{3,32}$'`)],
@@ -213,6 +218,8 @@ export const rooms = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     code: text("code").notNull().unique(),
+    /** Which class or group this room is for, e.g. "SE Comp A". */
+    label: text("label"),
     quizId: uuid("quiz_id").notNull(),
     quizKind: quizKind("quiz_kind").notNull().default("live"),
     hostId: uuid("host_id")
@@ -310,3 +317,14 @@ export type HostRow = typeof hosts.$inferSelect;
 export type RoomRow = typeof rooms.$inferSelect;
 export type RoomPlayerRow = typeof roomPlayers.$inferSelect;
 export type RoomAnswerRow = typeof roomAnswers.$inferSelect;
+
+/** Failed staff sign-ins, for the lockout (too many from one address in a short window). */
+export const loginFailures = pgTable(
+  "login_failures",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ip: text("ip").notNull(),
+    at: ts("at").notNull().defaultNow(),
+  },
+  (t) => [index("login_failures_ip_at_idx").on(t.ip, t.at)],
+);

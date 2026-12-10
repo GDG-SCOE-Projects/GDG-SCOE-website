@@ -15,6 +15,13 @@
       "when": 1796875490379,
       "tag": "0001_event_owners",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796877123763,
+      "tag": "0002_staff_roles",
+      "breakpoints": true
     }
   ]
 }

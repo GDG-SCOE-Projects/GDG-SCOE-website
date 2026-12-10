@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, isNull, or } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { ROOM_RULES } from "@/lib/rules";
 import { db } from "@/server/db/client";
 import { isUniqueViolation } from "@/server/db/errors";
@@ -7,16 +7,13 @@ import { questions, quizzes, rooms } from "@/server/db/schema";
 import { generateRoomCode } from "./crypto";
 
 /**
- * Create a room in the lobby for a live event. By id (dashboard: the host must own the event,
- * or it must be a shared one loaded from a file) or by slug (CLI). Retries on a code collision.
+ * Create a room in the lobby for a live quiz, by id (dashboard) or slug (CLI). Any staff member
+ * may open a room for any live quiz; the room belongs to whoever opened it. Retries on a code collision.
  */
 export async function createRoom(
-  params: ({ quizSlug: string } | { quizId: string }) & { hostId: string },
+  params: ({ quizSlug: string } | { quizId: string }) & { hostId: string; label?: string },
 ): Promise<{ id: string; code: string }> {
-  const match =
-    "quizId" in params
-      ? and(eq(quizzes.id, params.quizId), or(eq(quizzes.hostId, params.hostId), isNull(quizzes.hostId)))
-      : eq(quizzes.slug, params.quizSlug);
+  const match = "quizId" in params ? eq(quizzes.id, params.quizId) : eq(quizzes.slug, params.quizSlug);
   const [quiz] = await db
     .select({ id: quizzes.id })
     .from(quizzes)
@@ -30,7 +27,7 @@ export async function createRoom(
     try {
       const [room] = await db
         .insert(rooms)
-        .values({ code: generateRoomCode(), quizId: quiz.id, hostId: params.hostId, autoRevealMs: ROOM_RULES.autoRevealMs })
+        .values({ code: generateRoomCode(), label: params.label ?? null, quizId: quiz.id, hostId: params.hostId, autoRevealMs: ROOM_RULES.autoRevealMs })
         .returning({ id: rooms.id, code: rooms.code });
       return room!;
     } catch (error) {

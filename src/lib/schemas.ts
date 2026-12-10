@@ -161,9 +161,16 @@ export const EventInputSchema = z.object({
 export type EventInput = z.infer<typeof EventInputSchema>;
 export type EventQuestion = z.infer<typeof EventQuestionSchema>;
 
-export const HostSignupInputSchema = z.object({
-  username: z.string().trim().toLowerCase().regex(/^[a-z0-9_.-]{3,32}$/, "Use 3–32 characters: letters, numbers, _ . -"),
+const username = z.string().trim().toLowerCase().regex(/^[a-z0-9_.-]{3,32}$/, "Use 3–32 characters: letters, numbers, _ . -");
+export const StaffPasswordSchema = z.string().min(10, "Use at least 10 characters").max(200);
+
+export const OutreachAccountInputSchema = z.object({
+  username,
   displayName: nonEmpty.max(60),
-  password: z.string().min(10, "Use at least 10 characters").max(200),
-  code: z.string().trim().min(1, "Enter the host code"),
+  password: StaffPasswordSchema,
+});
+
+export const CreateRoomInputSchema = z.object({
+  quizId: z.uuid(),
+  label: z.string().trim().min(1, "Enter which class this room is for").max(40, "Keep it under 40 characters"),
 });

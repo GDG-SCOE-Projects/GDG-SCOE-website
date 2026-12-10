@@ -14,6 +14,6 @@ export async function createTestDb() {
 
 export async function resetDb(db: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> }) {
   await db.execute(
-    sql`TRUNCATE room_answers, room_players, rooms, hosts, responses, attempts, participants, options, questions, quizzes CASCADE`,
+    sql`TRUNCATE login_failures, room_answers, room_players, rooms, hosts, responses, attempts, participants, options, questions, quizzes CASCADE`,
   );
 }

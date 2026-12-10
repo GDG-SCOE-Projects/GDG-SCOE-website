@@ -3,7 +3,7 @@
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useEffect, useState, useTransition } from "react";
-import { hostCommandAction } from "@/app/host/actions";
+import { hostCommandAction } from "@/app/admin/actions";
 import { optionStyle } from "@/components/live/options";
 import { RankList } from "@/components/live/RankList";
 import { Timer } from "@/components/live/Timer";
@@ -52,7 +52,7 @@ export function HostConsole({ code, initial }: { code: string; initial: HostRoom
       {/* Top bar: room, mode, controls */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-4">
         <div className="min-w-0">
-          <Link href="/host" className="text-sm text-graphite hover:text-white">
+          <Link href="/admin" className="text-sm text-graphite hover:text-white">
             Dashboard
           </Link>
           <p className="truncate text-lg font-medium">

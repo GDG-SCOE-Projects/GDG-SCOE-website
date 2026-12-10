@@ -49,7 +49,7 @@ npm run dev                  # http://localhost:3000
 3. Project → Settings → Environment Variables:
    - `AUTH_SECRET`: any random string of 32+ characters
    - `ADMIN_USERNAME`: the admin sign-in name (default `admin`)
-   - `ADMIN_PASSWORD`: the admin password, 12+ characters. Only Vercel holds it.
+   - `ADMIN_PASSWORD`: the admin password, 10+ characters. Only Vercel holds it.
 4. Deploy (or redeploy after changing variables).
 
 Every build runs `npm run db:deploy` first (the `vercel-build` script). It applies migrations,

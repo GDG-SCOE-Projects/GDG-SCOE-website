@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
 import { useSound } from "@/components/sound/SoundProvider";
+import { SocialIcons } from "./SocialIcons";
 
 const nav = [
   { href: "/#quiz", label: "Quiz" },
@@ -38,7 +39,8 @@ export function Header() {
           <i className="block size-[7px] rounded-full bg-green" />
         </span>
         <span className="hidden sm:inline">{site.name}</span>
-        <span className="sm:hidden">{site.shortName}</span>
+        {/* Below 480px the four social icons need the room; the coloured dots still mark home. */}
+        <span className="hidden min-[480px]:inline sm:hidden">{site.shortName}</span>
       </Link>
 
       <nav aria-label="Sections" className="flex shrink-0 items-center gap-1 text-sm">
@@ -55,6 +57,7 @@ export function Header() {
             </li>
           ))}
         </ul>
+        <SocialIcons className="mr-0.5 lg:ml-1 lg:border-l lg:border-rule lg:pl-2" />
         <Link
           href="/quiz"
           onMouseEnter={() => play("tick", "green")}

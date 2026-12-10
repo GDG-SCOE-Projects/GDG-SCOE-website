@@ -29,10 +29,10 @@ console.log("✓ migrations applied");
 
 const adminUser = (process.env.ADMIN_USERNAME || "admin").trim().toLowerCase();
 const adminPassword = process.env.ADMIN_PASSWORD ?? "";
-if (adminPassword.length >= 12) {
+if (adminPassword.length >= 10) {
   console.log(`✓ admin "${adminUser}": ${await ensureAdmin(adminUser, adminPassword)}`);
 } else {
-  console.warn("! ADMIN_PASSWORD is missing or shorter than 12 characters: admin account not set. Nobody can sign in at /admin until it is.");
+  console.warn("! ADMIN_PASSWORD is missing or shorter than 10 characters: admin account not set. Nobody can sign in at /admin until it is.");
 }
 
 for (const name of readdirSync("quizzes").filter((f) => f.endsWith(".json"))) {

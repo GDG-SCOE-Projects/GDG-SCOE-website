@@ -17,6 +17,7 @@ import { quizzes } from "../src/server/db/schema";
 import { loadQuizFile } from "../src/server/quiz/load";
 import { ensureAdmin } from "../src/server/rooms/staff";
 
+process.env.DATABASE_URL ||= process.env.POSTGRES_URL;
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is not set. Connect a Neon database to this Vercel project first.");
   process.exit(1);

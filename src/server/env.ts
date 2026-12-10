@@ -18,4 +18,5 @@ const EnvSchema = z.object({
   AUTH_REDIRECT_PROXY_URL: z.union([z.url(), z.literal("")]).optional(),
 });
 
-export const env = EnvSchema.parse(process.env);
+// Vercel's Neon integration always sets POSTGRES_URL; DATABASE_URL wins when both exist.
+export const env = EnvSchema.parse({ ...process.env, DATABASE_URL: process.env.DATABASE_URL || process.env.POSTGRES_URL });

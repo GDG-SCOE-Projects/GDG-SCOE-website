@@ -41,6 +41,22 @@ async function clientIp() {
 }
 
 export async function staffLoginAction(input: unknown): Promise<HostAuthResult> {
+  try {
+    return await staffLogin(input);
+  } catch (error) {
+    console.error("Staff sign-in failed:", error);
+    return {
+      ok: false,
+      error: "INVALID",
+      message:
+        process.env.NODE_ENV === "production"
+          ? "Sign-in isn’t available right now. Try again in a minute."
+          : "The database isn’t set up. Stop the dev server, run npm run db:local, then start it again.",
+    };
+  }
+}
+
+async function staffLogin(input: unknown): Promise<HostAuthResult> {
   const ip = await clientIp();
   if (await isLockedOut(ip)) {
     return { ok: false, error: "LOCKED_OUT", message: "Too many wrong attempts. Try again in 15 minutes." };

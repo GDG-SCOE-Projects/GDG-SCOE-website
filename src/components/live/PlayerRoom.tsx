@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { answerAction } from "@/app/play/actions";
+import { site } from "@/content/site";
 import type { RoomPlayerView, RoomPublicState } from "@/lib/types";
 import { JoinRoomForm } from "./JoinRoomForm";
 import { optionStyle } from "./options";
@@ -59,9 +60,9 @@ export function PlayerRoom({ code }: { code: string }) {
       <Shell>
         <h1 className="type-display text-(length:--text-display-s)">No room with code {code}.</h1>
         <p className="mt-4 text-graphite">Check the code on the host’s screen and try again.</p>
-        <Link href="/quiz" className="mt-8 inline-block rounded-full bg-white px-6 py-3.5 font-medium text-black">
+        <a href={site.quizUrl} className="mt-8 inline-block rounded-full bg-white px-6 py-3.5 font-medium text-black">
           Enter a different code
-        </Link>
+        </a>
       </Shell>
     );
   }
@@ -204,9 +205,9 @@ function Final({ state, me }: { state: RoomPublicState; me: Me | null }) {
         <Link href="/#join" className="rounded-full bg-white px-6 py-3.5 font-medium text-black">
           Join the community
         </Link>
-        <Link href="/quiz" className="rounded-full border border-rule px-6 py-3.5 font-medium">
+        <a href={site.quizUrl} className="rounded-full border border-rule px-6 py-3.5 font-medium">
           Join another room
-        </Link>
+        </a>
       </div>
     </Shell>
   );

@@ -7,7 +7,7 @@ import { useSound } from "@/components/sound/SoundProvider";
 import { SocialIcons } from "./SocialIcons";
 
 const nav = [
-  { href: "/#quiz", label: "Quiz" },
+  { href: site.quizUrl, label: "Quiz", external: true },
   { href: "/#team", label: "Team" },
   { href: "/#what-we-do", label: "What we do" },
   { href: "/#join", label: "Join" },
@@ -47,24 +47,34 @@ export function Header() {
         <ul className="hidden items-center gap-1 lg:flex">
           {nav.map((item) => (
             <li key={item.href}>
-              <Link
-                href={item.href}
-                onMouseEnter={() => play("tick")}
-                className="rounded-full px-3.5 py-2 text-graphite transition-colors hover:text-white"
-              >
-                {item.label}
-              </Link>
+              {"external" in item && item.external ? (
+                <a
+                  href={item.href}
+                  onMouseEnter={() => play("tick")}
+                  className="rounded-full px-3.5 py-2 text-graphite transition-colors hover:text-white"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  href={item.href}
+                  onMouseEnter={() => play("tick")}
+                  className="rounded-full px-3.5 py-2 text-graphite transition-colors hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
         <SocialIcons className="mr-0.5 lg:ml-1 lg:border-l lg:border-rule lg:pl-2" />
-        <Link
-          href="/quiz"
+        <a
+          href={site.quizUrl}
           onMouseEnter={() => play("tick", "green")}
           className="ml-1 rounded-full bg-white px-3.5 py-2 font-medium whitespace-nowrap text-black transition-transform hover:scale-[1.03] sm:px-4"
         >
           Take the quiz
-        </Link>
+        </a>
         <button
           type="button"
           onClick={toggle}

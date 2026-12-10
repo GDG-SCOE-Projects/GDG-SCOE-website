@@ -1,5 +1,5 @@
 import { Leaderboard } from "@/components/leaderboard/Leaderboard";
-import Link from "next/link";
+import { site } from "@/content/site";
 import type { QuizOverview } from "@/lib/types";
 
 export const quizDateFmt = new Intl.DateTimeFormat("en-IN", {
@@ -50,9 +50,9 @@ export function ThisWeek({ quiz, weekly, allTime }: QuizOverview) {
             </div>
           )}
           <div className="flex flex-wrap gap-3">
-            <Link href={live ? "/quiz/weekly" : "/quiz"} className="rounded-full bg-white px-6 py-3.5 font-medium text-black transition-transform hover:scale-[1.03]">
+            <a href={site.quizUrl} className="rounded-full bg-white px-6 py-3.5 font-medium text-black transition-transform hover:scale-[1.03]">
               {live ? "Take the weekly quiz" : "Join a live room"}
-            </Link>
+            </a>
             {!live && (
               <a href="#join" className="rounded-full border border-rule px-6 py-3.5 font-medium transition-colors hover:border-graphite">
                 Get notified

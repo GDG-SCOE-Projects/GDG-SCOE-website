@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Leaderboard } from "@/components/leaderboard/Leaderboard";
 import { quizDateFmt } from "@/components/home/ThisWeek";
 import { community } from "@/content/community";
+import { site } from "@/content/site";
 import { SCORING } from "@/lib/rules";
-import { getCurrentParticipantId } from "@/server/auth";
 import { loadQuizOverview } from "@/server/quiz/overview";
 
 export const metadata: Metadata = { title: "Weekly quiz — GDG On Campus SCOE" };
@@ -12,18 +11,16 @@ export const revalidate = 60;
 
 /**
  * The weekly quiz's front door: what it is, how it's scored, the leaderboard, and the start button.
- * Starting needs Google sign-in (one attempt per person); until that's switched on, the page says so plainly.
  */
 export default async function QuizPage() {
-  const [{ quiz, weekly, allTime }, participantId] = await Promise.all([loadQuizOverview(), getCurrentParticipantId()]);
+  const { quiz, weekly, allTime } = await loadQuizOverview();
   const live = quiz?.status === "live";
-  const signInReady = participantId !== null;
 
   return (
     <main className="px-gutter pt-[calc(var(--header-h)+3rem)] pb-24">
-      <Link href="/quiz" className="text-sm text-graphite transition-colors hover:text-white">
+      <a href={site.quizUrl} className="text-sm text-graphite transition-colors hover:text-white">
         All quizzes
-      </Link>
+      </a>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
         <div>
@@ -59,19 +56,10 @@ export default async function QuizPage() {
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            {live && signInReady ? (
-              <Link href="/quiz/start" className="rounded-full bg-white px-7 py-4 font-medium text-black transition-transform hover:scale-[1.03]">
+            {live ? (
+              <a href={site.quizUrl} className="rounded-full bg-white px-7 py-4 font-medium text-black transition-transform hover:scale-[1.03]">
                 Start the quiz
-              </Link>
-            ) : live ? (
-              <>
-                <span aria-disabled className="rounded-full border border-rule px-7 py-4 text-graphite">
-                  Start the quiz
-                </span>
-                <p className="max-w-[36ch] text-sm text-graphite">
-                  Signing in with Google opens soon — it’s how we keep it to one attempt per person.
-                </p>
-              </>
+              </a>
             ) : (
               <a href={community.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-full bg-white px-7 py-4 font-medium text-black transition-transform hover:scale-[1.03]">
                 Get notified on WhatsApp

@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCan3D } from "@/components/three/useWebGL";
 import { site } from "@/content/site";
@@ -35,8 +34,8 @@ export function Hero({ quiz }: { quiz: WeeklyQuizSummary | null }) {
 
       <div className="px-gutter relative pb-[max(2.5rem,6vh)] pt-28">
         {quiz && quiz.status === "live" && (
-          <Link
-            href="/quiz"
+          <a
+            href={site.quizUrl}
             className="mb-8 inline-flex items-center gap-3 rounded-full border border-rule bg-black/60 py-2 pl-2 pr-4 text-sm backdrop-blur transition-colors hover:border-graphite"
           >
             <span className="relative flex size-2.5">
@@ -46,7 +45,7 @@ export function Hero({ quiz }: { quiz: WeeklyQuizSummary | null }) {
             <span>
               This week’s quiz is open: <span className="text-graphite">{quiz.title}</span>
             </span>
-          </Link>
+          </a>
         )}
 
         <h1 id="hero-title" className="type-display max-w-[14ch] text-(length:--text-display-l)">
@@ -64,9 +63,9 @@ export function Hero({ quiz }: { quiz: WeeklyQuizSummary | null }) {
         <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <p className="max-w-[34ch] text-lg text-graphite">{site.promise}</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/quiz" className="rounded-full bg-white px-6 py-3.5 font-medium text-black transition-transform hover:scale-[1.03]">
+            <a href={site.quizUrl} className="rounded-full bg-white px-6 py-3.5 font-medium text-black transition-transform hover:scale-[1.03]">
               Take the quiz
-            </Link>
+            </a>
             <a href="#join" className="rounded-full border border-rule px-6 py-3.5 font-medium transition-colors hover:border-graphite">
               Join the community
             </a>

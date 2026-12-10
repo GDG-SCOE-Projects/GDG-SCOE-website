@@ -7,4 +7,6 @@ export const site = {
   promise: "Open to every branch and every year. Free for every attendee.",
   closing: "Let’s build something meaningful together.",
   hashtag: "#GDGonCampusIndia",
+  /** External join page for the current quiz (Wayground). */
+  quizUrl: "https://share.google/3jcS8eqnBCksSw6ec",
 } as const;

@@ -1,0 +1,7 @@
+# Next.js 16 needs Node 20.9 or newer. Netlify's OpenNext adapter
+# picks up this app with no extra plugin; don't pin @netlify/plugin-nextjs.
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"

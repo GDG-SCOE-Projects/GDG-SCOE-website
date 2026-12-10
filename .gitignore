@@ -29,3 +29,6 @@ Thumbs.db
 /the tile additions/
 /profile pics.zip
 *.zip
+
+# local development database (DATABASE_URL=pglite:./.localdb)
+/.localdb/

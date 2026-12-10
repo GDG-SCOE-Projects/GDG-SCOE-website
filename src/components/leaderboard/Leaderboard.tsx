@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RankList } from "@/components/live/RankList";
 import type { LeaderboardEntry } from "@/lib/types";
 
 /** Top 10, switchable between this week's quiz and all time. Equal scores share a rank. */
@@ -28,19 +29,9 @@ export function Leaderboard({ weekly, allTime }: { weekly: LeaderboardEntry[]; a
         </div>
       </div>
 
-      {rows.length ? (
-        <ol className="mt-6">
-          {rows.map((r, i) => (
-            <li key={`${r.displayName}-${i}`} className="flex items-baseline gap-4 border-b border-rule py-3 last:border-0">
-              <span className="w-6 text-right text-graphite tabular-nums">{r.rank}</span>
-              <span className="flex-1 truncate">{r.displayName}</span>
-              <span className="tabular-nums">{r.score.toLocaleString("en-IN")}</span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="mt-6 text-graphite">No scores yet. Names appear here as soon as people finish the quiz.</p>
-      )}
+      <div className="mt-6">
+        <RankList rows={rows} empty="No scores yet. Names appear here as soon as people finish the quiz." />
+      </div>
     </div>
   );
 }

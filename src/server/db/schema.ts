@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   foreignKey,
@@ -46,9 +47,13 @@ export const quizzes = pgTable(
     endsAt: ts("ends_at"),
     timeLimitSeconds: integer("time_limit_seconds"),
     isPublished: boolean("is_published").notNull().default(false),
+    /** Live events created in the app belong to the host who wrote them. Null for quizzes loaded from files. */
+    hostId: uuid("host_id").references((): AnyPgColumn => hosts.id, { onDelete: "set null" }),
     createdAt: createdAt(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
   },
   (t) => [
+    index("quizzes_host_idx").on(t.hostId),
     check(
       "quizzes_weekly_fields_required",
       sql`${t.kind} <> 'weekly' OR (${t.startsAt} IS NOT NULL AND ${t.endsAt} IS NOT NULL AND ${t.timeLimitSeconds} IS NOT NULL)`,

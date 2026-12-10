@@ -9,6 +9,7 @@ const TIMEOUT_MS = 4000;
 function databaseConfigured(): boolean {
   const url = process.env.DATABASE_URL;
   if (!url) return false;
+  if (url.startsWith("pglite:")) return true;
   try {
     const host = new URL(url).hostname.toLowerCase();
     return host !== "" && host !== "host";

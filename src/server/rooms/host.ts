@@ -1,9 +1,11 @@
 import "server-only";
 import { and, asc, count, desc, eq } from "drizzle-orm";
-import type { HostCommand, HostCommandResult, HostRoomSummary, HostRoomView, LiveQuizOption } from "@/lib/types";
+import type { HostAuthResult, HostCommand, HostCommandResult, HostRoomSummary, HostRoomView, LiveQuizOption } from "@/lib/types";
 import { db } from "@/server/db/client";
-import { hosts, questions, quizzes, roomPlayers, rooms, type RoomRow } from "@/server/db/schema";
-import { verifyPassword } from "./crypto";
+import { hosts, questions, quizzes, roomAnswers, roomPlayers, rooms, type RoomRow } from "@/server/db/schema";
+import { timingSafeEqual } from "node:crypto";
+import { isUniqueViolation } from "@/server/db/errors";
+import { hashPassword, verifyPassword } from "./crypto";
 import { derive, loadRoomByCode, type LoadedRoom } from "./load";
 import { buildPublicState } from "./queries";
 import { anchorOf, openQuestion } from "./state";
@@ -23,11 +25,21 @@ async function buildHostView(loaded: LoadedRoom, now: Date): Promise<HostRoomVie
     .from(roomPlayers)
     .where(eq(roomPlayers.roomId, loaded.room.id))
     .orderBy(asc(roomPlayers.joinedAt));
+  const state = await buildPublicState(loaded, now);
+  const current = state.index >= 0 ? loaded.questions[state.index] : undefined;
+  const [answered] = current
+    ? await db
+        .select({ n: count() })
+        .from(roomAnswers)
+        .where(and(eq(roomAnswers.roomId, loaded.room.id), eq(roomAnswers.questionId, current.id)))
+    : [{ n: 0 }];
   return {
-    state: await buildPublicState(loaded, now),
+    state,
     version: loaded.room.version,
     autoRun: loaded.room.autoRun,
     players: players.map((p) => p.name),
+    answered: answered?.n ?? 0,
+    serverNow: now.toISOString(),
   };
 }
 
@@ -127,4 +139,33 @@ export async function listHostRooms(hostId: string, limit = 20): Promise<HostRoo
     .orderBy(desc(rooms.createdAt))
     .limit(limit);
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+}
+
+/**
+ * Create a host account. Requires the shared host code (HOST_SIGNUP_CODE), so only coordinators
+ * who were given it can sign up. Returns the new host's id on success.
+ */
+export async function signupHost(
+  input: { username: string; displayName: string; password: string; code: string },
+  signupCode: string | undefined,
+): Promise<{ ok: true; hostId: string } | Exclude<HostAuthResult, { ok: true }>> {
+  if (!signupCode) return { ok: false, error: "SIGNUP_DISABLED" };
+  const a = Buffer.from(input.code);
+  const b = Buffer.from(signupCode);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return { ok: false, error: "BAD_CODE" };
+  try {
+    const [host] = await db
+      .insert(hosts)
+      .values({ username: input.username, displayName: input.displayName, passwordHash: hashPassword(input.password) })
+      .returning({ id: hosts.id });
+    return { ok: true, hostId: host!.id };
+  } catch (error) {
+    if (isUniqueViolation(error)) return { ok: false, error: "USERNAME_TAKEN" };
+    throw error;
+  }
+}
+
+export async function getHostProfile(hostId: string) {
+  const [host] = await db.select({ username: hosts.username, displayName: hosts.displayName }).from(hosts).where(eq(hosts.id, hostId)).limit(1);
+  return host ?? null;
 }

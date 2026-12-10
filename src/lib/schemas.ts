@@ -136,3 +136,34 @@ export const CreateHostInputSchema = z.object({
   displayName: nonEmpty.max(60),
   password: z.string().min(10, "Use at least 10 characters").max(200),
 });
+
+// ─── Host: events (live quizzes edited in the app) ───────────────────────────
+
+export const EventQuestionSchema = z
+  .object({
+    prompt: nonEmpty.max(300),
+    options: z.array(nonEmpty.max(120)).min(ROOM_RULES.minOptions).max(ROOM_RULES.maxOptions),
+    correctIndex: z.int().nonnegative(),
+    timeLimitSeconds: z.int().min(ROOM_RULES.minQuestionSeconds).max(ROOM_RULES.maxQuestionSeconds),
+    points: z.int().min(1).max(5),
+  })
+  .refine((q) => q.correctIndex < q.options.length, { message: "Mark one of the options as correct", path: ["correctIndex"] })
+  .refine((q) => new Set(q.options.map((o) => o.trim().toLowerCase())).size === q.options.length, {
+    message: "Options must be different from each other",
+    path: ["options"],
+  });
+
+export const EventInputSchema = z.object({
+  title: nonEmpty.max(120),
+  description: z.string().trim().max(300),
+  questions: z.array(EventQuestionSchema).min(ROOM_RULES.minQuestions).max(ROOM_RULES.maxQuestions),
+});
+export type EventInput = z.infer<typeof EventInputSchema>;
+export type EventQuestion = z.infer<typeof EventQuestionSchema>;
+
+export const HostSignupInputSchema = z.object({
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9_.-]{3,32}$/, "Use 3–32 characters: letters, numbers, _ . -"),
+  displayName: nonEmpty.max(60),
+  password: z.string().min(10, "Use at least 10 characters").max(200),
+  code: z.string().trim().min(1, "Enter the host code"),
+});

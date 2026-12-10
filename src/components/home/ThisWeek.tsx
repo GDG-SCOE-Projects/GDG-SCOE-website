@@ -42,15 +42,16 @@ export function ThisWeek({ quiz, weekly, allTime }: QuizOverview) {
             </div>
           ) : (
             <div>
-              <h3 className="text-(length:--text-xl) leading-tight font-medium tracking-tight">The next quiz opens soon.</h3>
+              <h3 className="text-(length:--text-xl) leading-tight font-medium tracking-tight">At an event? Join the live room.</h3>
               <p className="mt-3 max-w-[44ch] text-graphite">
-                Join the WhatsApp community and you’ll get a message the moment it opens.
+                Enter the code on the screen and play from your phone. The weekly quiz opens soon — join the WhatsApp
+                community to hear when.
               </p>
             </div>
           )}
           <div className="flex flex-wrap gap-3">
-            <Link href="/quiz" className="rounded-full bg-white px-6 py-3.5 font-medium text-black transition-transform hover:scale-[1.03]">
-              {live ? "Take the quiz" : "See quiz details"}
+            <Link href={live ? "/quiz/weekly" : "/quiz"} className="rounded-full bg-white px-6 py-3.5 font-medium text-black transition-transform hover:scale-[1.03]">
+              {live ? "Take the weekly quiz" : "Join a live room"}
             </Link>
             {!live && (
               <a href="#join" className="rounded-full border border-rule px-6 py-3.5 font-medium transition-colors hover:border-graphite">

@@ -1,0 +1,122 @@
+{
+  "kind": "live",
+  "slug": "ai-basics",
+  "title": "AI Basics",
+  "description": "Six quick questions on the ideas behind today's AI.",
+  "questions": [
+    {
+      "prompt": "Which technology helps AI systems identify patterns in data and make predictions?",
+      "timeLimitSeconds": 20,
+      "options": [
+        {
+          "label": "Networking"
+        },
+        {
+          "label": "Machine Learning",
+          "correct": true
+        },
+        {
+          "label": "Encryption"
+        },
+        {
+          "label": "Formatting"
+        }
+      ]
+    },
+    {
+      "prompt": "What is the process of teaching an AI model using large amounts of data called?",
+      "timeLimitSeconds": 20,
+      "options": [
+        {
+          "label": "Training",
+          "correct": true
+        },
+        {
+          "label": "Browsing"
+        },
+        {
+          "label": "Coding"
+        },
+        {
+          "label": "Rendering"
+        }
+      ]
+    },
+    {
+      "prompt": "What is the instruction given to an AI chatbot called?",
+      "timeLimitSeconds": 20,
+      "options": [
+        {
+          "label": "Script"
+        },
+        {
+          "label": "Prompt",
+          "correct": true
+        },
+        {
+          "label": "Query"
+        },
+        {
+          "label": "Command"
+        }
+      ]
+    },
+    {
+      "prompt": "What is it called when an AI generates information that sounds correct but is actually false?",
+      "timeLimitSeconds": 20,
+      "options": [
+        {
+          "label": "Overfitting"
+        },
+        {
+          "label": "Hallucination",
+          "correct": true
+        },
+        {
+          "label": "Simulation"
+        },
+        {
+          "label": "Automation"
+        }
+      ]
+    },
+    {
+      "prompt": "Which technology allows AI to generate realistic images from written descriptions?",
+      "timeLimitSeconds": 20,
+      "options": [
+        {
+          "label": "Computer Vision"
+        },
+        {
+          "label": "Image Compression"
+        },
+        {
+          "label": "Generative AI",
+          "correct": true
+        },
+        {
+          "label": "Data Mining"
+        }
+      ]
+    },
+    {
+      "prompt": "An AI model performs well on practice data but poorly on new data. What is this problem called?",
+      "timeLimitSeconds": 20,
+      "options": [
+        {
+          "label": "Overfitting",
+          "correct": true
+        },
+        {
+          "label": "Debugging"
+        },
+        {
+          "label": "Sampling"
+        },
+        {
+          "label": "Filtering"
+        }
+      ]
+    }
+  ]
+}

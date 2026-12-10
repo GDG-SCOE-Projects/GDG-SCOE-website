@@ -166,6 +166,9 @@ export type HostRoomView = {
   version: number;
   autoRun: boolean;
   players: string[];
+  /** Answers received for the current question (host only; not in the public state). */
+  answered: number;
+  serverNow: string;
 };
 
 /** A live quiz a host can open a room for. */
@@ -180,8 +183,29 @@ export type HostRoomSummary = {
   createdAt: string;
 };
 
-export type CreateRoomResult = { ok: true; code: string } | { ok: false; error: "UNAUTHORIZED" | "QUIZ_NOT_FOUND" };
+export type CreateRoomResult = { ok: true; code: string } | { ok: false; error: "UNAUTHORIZED" | "QUIZ_NOT_FOUND" | "NO_QUESTIONS" };
 
 export type HostCommandResult =
   | { ok: true; view: HostRoomView }
   | { ok: false; error: "UNAUTHORIZED" | "ROOM_NOT_FOUND" | "INVALID_COMMAND" | "CONFLICT" };
+
+// ─── Host: events ────────────────────────────────────────────────────────────
+
+export type EventSummary = {
+  id: string;
+  title: string;
+  questionCount: number;
+  updatedAt: string;
+  /** True once any room for this event has received answers: questions can no longer change. */
+  locked: boolean;
+};
+
+export type EventDetail = {
+  id: string;
+  locked: boolean;
+  input: import("./schemas").EventInput;
+};
+
+export type SaveEventResult = { ok: true; id: string } | { ok: false; error: "UNAUTHORIZED" | "NOT_FOUND" | "LOCKED" | "INVALID"; message?: string };
+
+export type HostAuthResult = { ok: true } | { ok: false; error: "INVALID" | "SIGNUP_DISABLED" | "BAD_CODE" | "USERNAME_TAKEN"; message?: string };

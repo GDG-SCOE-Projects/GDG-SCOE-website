@@ -41,3 +41,16 @@ npm run dev                  # http://localhost:3000
 - `src/lib/types.ts`, `src/lib/schemas.ts` and `src/server/db/schema.ts` are contracts — change them deliberately, in their own PR.
 - Never edit an applied migration; generate a new one.
 - Correct answers (`options.is_correct`) never leave the server.
+
+## Deploying on Vercel
+
+1. Import `GDG-SCOE-Projects/GDG-SCOE-website` as a Vercel project (framework: Next.js, defaults).
+2. Project → Storage → connect a **Neon** database. Vercel then sets `DATABASE_URL` itself.
+3. Project → Settings → Environment Variables:
+   - `AUTH_SECRET`: any random string of 32+ characters
+   - `HOST_SIGNUP_CODE`: the code coordinators type to create a host account
+4. Deploy (or redeploy after changing variables).
+
+Every build runs `npm run db:deploy` first (the `vercel-build` script): it applies migrations
+and loads every `quizzes/*.json`. To add a quiz, commit a file there and push; it appears on
+every host's dashboard. Coordinators can also write quizzes in the app at `/host`.
